@@ -1,0 +1,2 @@
+PASS: double-click ignored, timeout->unknown, refresh reuses key, edit rotates key
+PASS: mock server e2e — dropped response replays with one charge, naive client double-charges (negative control), 409/422/400 contract, TTL expiry
