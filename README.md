@@ -34,3 +34,18 @@ curl -X POST localhost:8787/orders \
   -d '{"amount":5000}'
 # repeat the same request: same order id, "replayed": true, no second charge
 ```
+
+## Scope and limitations (honest)
+
+- The mock server store is in-memory and single-process: it proves the
+  contract semantics, not distributed deployment. Production needs the key
+  claim in a shared store with a unique constraint (see the SQL Server demo).
+- TTL boundary: a key replayed just before expiry returns the stored
+  response; at/after expiry the same key is treated as a new operation.
+  Clients must not reuse keys across user intents after expiry.
+- Key validation here is presence/shape only. Production should also enforce
+  length/charset limits and scope keys per account, so one tenant cannot
+  replay or probe another tenant's keys.
+- The 409 in-flight path assumes the first request eventually completes or
+  its lease expires; a crashed holder needs lease expiry + fencing, covered
+  in the companion idempotency article.
